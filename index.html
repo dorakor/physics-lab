@@ -41,10 +41,19 @@
           <div class="card-art pendulum-art">
             <span class="art-label">01 / МЕХАНИКА</span>
             <svg class="pendulum-illustration" viewBox="0 0 320 205" fill="none" aria-hidden="true">
-              <rect x="115" y="26" width="90" height="8" rx="4" fill="#8292A2" />
-              <line x1="160" y1="34" x2="212" y2="132" stroke="#647486" stroke-width="2.5" />
-              <line x1="160" y1="34" x2="160" y2="152" stroke="#C5D1DC" stroke-width="1.5" stroke-dasharray="4 4" />
-              <circle cx="212" cy="132" r="18" fill="#3477EB" />
+              <defs>
+                <linearGradient id="bobGrad" x1="190" y1="110" x2="234" y2="154" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#A8C4EE" />
+                  <stop offset="100%" stop-color="#4E7FC8" />
+                </linearGradient>
+                <filter id="bobShadow" x="172" y="100" width="80" height="80" filterUnits="userSpaceOnUse">
+                  <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#496C9B" flood-opacity="0.22" />
+                </filter>
+              </defs>
+              <rect x="115" y="26" width="90" height="7" rx="3.5" fill="#9BAAB7" />
+              <line x1="160" y1="33" x2="212" y2="132" stroke="#7D8D9B" stroke-width="2.5" />
+              <line x1="160" y1="33" x2="160" y2="155" stroke="#C5D1DC" stroke-width="1.5" stroke-dasharray="4 4" />
+              <circle cx="212" cy="132" r="22" fill="url(#bobGrad)" filter="url(#bobShadow)" />
             </svg>
           </div>
           <div class="card-info">
@@ -190,4 +199,3 @@
   <script src="app.js"></script>
 </body>
 </html>
-
