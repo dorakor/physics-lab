@@ -41,7 +41,7 @@ function initThree(){
  if(renderer){renderer.setSize(sceneHost.clientWidth,sceneHost.clientHeight);return;}
  const w=sceneHost.clientWidth,h=sceneHost.clientHeight;
  scene=new THREE.Scene();scene.background=new THREE.Color(0xf1f5f8);
- camera=new THREE.PerspectiveCamera(36,w/h,.1,100);camera.position.set(4.5,3.3,6.5);camera.lookAt(0,1,0);
+ camera=new THREE.PerspectiveCamera(38,w/h,.1,100);camera.position.set(5.2,4.0,7.8);camera.lookAt(0,1.35,0);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sceneHost.innerHTML='';sceneHost.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xffffff,0x8999aa,2));
  const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(4,7,5);key.castShadow=true;scene.add(key);
@@ -54,41 +54,49 @@ function initThree(){
  renderer.domElement.addEventListener('pointerup',()=>dragging=false);
  renderer.domElement.addEventListener('wheel',e=>{camera.position.multiplyScalar(e.deltaY>0?1.06:.94);camera.position.clampLength(4,12);},{passive:true});
  animate();
- window.addEventListener('resize',()=>{if(!renderer)return;const w=sceneHost.clientWidth,h=sceneHost.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)});
+ window.addEventListener('resize',()=>{if(!renderer)return;const w=sceneHost.clientWidth,h=sceneHost.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);if(typeof drawGraph==='function')drawGraph()});
 }
 function material(color,roughness=.55){return new THREE.MeshStandardMaterial({color,roughness,metalness:.05})}
-function clearGroup(){while(objectGroup.children.length){const c=objectGroup.children.pop();c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}}
+function clearGroup(){while(objectGroup.children.length){const c=objectGroup.children[0];objectGroup.remove(c);c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}})}}
 function addMesh(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;objectGroup.add(m);return m}
 let bob, stringMesh, planeBlock, planeBase;
 function updateModel(){
- if(!renderer)return;clearGroup();const p=readParams();
+ if(!renderer)return;
+ clearGroup();
+ const p=readParams();
  if(current==='pendulum'){
-   addMesh(new THREE.BoxGeometry(1.2,.13,.35),material(0x536273),0,3.05,0);
-   addMesh(new THREE.BoxGeometry(.12,.22,.12),material(0x8292a2),0,2.88,0);
-   const length=p.l*1.55;
-   stringMesh=addMesh(new THREE.CylinderGeometry(.018,.018,length,12),material(0x647486),0,2.88-length/2,0);
-   bob=addMesh(new THREE.SphereGeometry(.19+p.m*.035,32,24),new THREE.MeshStandardMaterial({color:0x3477eb,metalness:.18,roughness:.28}),0,2.88-length,0);
-   const ring=addMesh(new THREE.TorusGeometry(.23,.012,8,48),material(0xa6b7c8),0,.015,0);ring.rotation.x=Math.PI/2;
-   setPendulumAngle(0);
+   // Compact, centered pendulum: support, pivot, string and bob share one axis.
+   addMesh(new THREE.BoxGeometry(1.25,.14,.42),material(0x536273),0,3.05,0);
+   addMesh(new THREE.BoxGeometry(.14,.28,.14),material(0x8292a2),0,2.86,0);
+   const length=p.l*1.45;
+   stringMesh=addMesh(new THREE.CylinderGeometry(.018,.018,length,12),material(0x647486),0,2.86-length/2,0);
+   bob=addMesh(new THREE.SphereGeometry(.19+p.m*.025,32,24),new THREE.MeshStandardMaterial({color:0x3477eb,metalness:.12,roughness:.3}),0,2.86-length,0);
+   const ring=addMesh(new THREE.TorusGeometry(.23,.012,8,48),material(0xa6b7c8),0,.015,0);
+   ring.rotation.x=Math.PI/2;
+   setPendulumAngle(p.a);
  }else{
-   const theta=p.theta;
-   const len=3.8,thick=.16;
-   planeBase=addMesh(new THREE.BoxGeometry(len,thick,.95),material(0xc5d1dc),0,len/2*Math.sin(theta),0);
-   planeBase.rotation.z=-theta;
-   const feet=addMesh(new THREE.BoxGeometry(.18,.75,.95),material(0x8c9baa),-1.6,.38,0);
-   const top=addMesh(new THREE.BoxGeometry(.25,.25,1.05),material(0x8c9baa),1.85*Math.cos(theta),1.85*Math.sin(theta),0);top.rotation.z=-theta;
-   planeBlock=addMesh(new THREE.BoxGeometry(.52,.52,.52),new THREE.MeshStandardMaterial({color:0x3477eb,roughness:.3}),-1.05*Math.cos(theta),.16+1.05*Math.sin(theta),0);planeBlock.rotation.z=-theta;
-   const axis=addMesh(new THREE.CylinderGeometry(.012,.012,2.4,8),material(0x9caab6),-1.6,.4,0);axis.rotation.z=Math.PI/2;
+   // Ramp rises to the right; the block starts high and travels down the slope.
+   const theta=p.theta, len=3.8, thick=.16;
+   const centerY=(len/2)*Math.sin(theta);
+   planeBase=addMesh(new THREE.BoxGeometry(len,thick,.95),material(0xc5d1dc),0,centerY,0);
+   planeBase.rotation.z=theta;
+   const lowX=-1.55*Math.cos(theta);
+   const highX=1.55*Math.cos(theta);
+   const surfaceY=x=>centerY+x*Math.sin(theta);
+   const support1=addMesh(new THREE.BoxGeometry(.22,Math.max(.25,surfaceY(lowX)-.02),.78),material(0x8c9baa),lowX,Math.max(.13,surfaceY(lowX)/2),0);
+   const support2=addMesh(new THREE.BoxGeometry(.22,Math.max(.25,surfaceY(highX)-.02),.78),material(0x8c9baa),highX,Math.max(.13,surfaceY(highX)/2),0);
+   planeBlock=addMesh(new THREE.BoxGeometry(.48,.48,.48),new THREE.MeshStandardMaterial({color:0x3477eb,roughness:.3}),1.05*Math.cos(theta),surfaceY(1.05*Math.cos(theta))+.31,0);
+   planeBlock.rotation.z=theta;
  }
  renderer.render(scene,camera);
 }
-function setPendulumAngle(a){if(!bob||!stringMesh)return;const p=readParams(),len=p.l*1.55;const x=len*Math.sin(a),y=2.88-len*Math.cos(a);bob.position.set(x,y,0);stringMesh.position.set(x/2,2.88-len/2*Math.cos(a),0);stringMesh.rotation.z=-a;}
-function animate(t=0){animationId=requestAnimationFrame(animate);if(running){const dt=Math.min((t-lastTime)/1000,.04);elapsed+=dt;if(current==='pendulum'){const p=readParams();const omega=Math.sqrt(G/p.l);angle=p.a*Math.cos(omega*elapsed);setPendulumAngle(angle);graphData.push({t:elapsed,v:angle*180/Math.PI});}else{const p=readParams();const acc=G*(Math.sin(p.theta)-(p.friction?p.mu*Math.cos(p.theta):0));const v=Math.max(0,acc*elapsed);if(planeBlock){const d=Math.min(2.4,.5*acc*elapsed*elapsed);planeBlock.position.x=-1.05*Math.cos(p.theta)+d*Math.cos(p.theta);planeBlock.position.y=.16+1.05*Math.sin(p.theta)-d*Math.sin(p.theta); }graphData.push({t:elapsed,v});}if(graphData.length>180)graphData.shift();if(elapsed>12){running=false;$('runButton').disabled=false;$('stopButton').disabled=true;$('simState').textContent='ОПЫТ ЗАВЕРШЁН';}if(Math.floor(elapsed*5)!==Math.floor((elapsed-dt)*5)){updateMetrics();drawGraph();}}lastTime=t;if(renderer)renderer.render(scene,camera);}
+function setPendulumAngle(a){if(!bob||!stringMesh)return;const p=readParams(),len=p.l*1.45;const x=len*Math.sin(a),y=2.86-len*Math.cos(a);bob.position.set(x,y,0);stringMesh.position.set(x/2,2.86-len/2*Math.cos(a),0);stringMesh.rotation.z=-a;}
+function animate(t=0){animationId=requestAnimationFrame(animate);if(running){const dt=Math.min((t-lastTime)/1000,.04);elapsed+=dt;if(current==='pendulum'){const p=readParams();const omega=Math.sqrt(G/p.l);angle=p.a*Math.cos(omega*elapsed);setPendulumAngle(angle);graphData.push({t:elapsed,v:angle*180/Math.PI});}else{const p=readParams();const acc=G*(Math.sin(p.theta)-(p.friction?p.mu*Math.cos(p.theta):0));const v=Math.max(0,acc*elapsed);if(planeBlock){const d=Math.min(2.0,.5*acc*elapsed*elapsed);const x0=1.05*Math.cos(p.theta);const x=x0-d*Math.cos(p.theta);const centerY=1.9*Math.sin(p.theta);planeBlock.position.x=x;planeBlock.position.y=centerY+x*Math.sin(p.theta)+.31; }graphData.push({t:elapsed,v});}if(graphData.length>180)graphData.shift();if(elapsed>12){running=false;$('runButton').disabled=false;$('stopButton').disabled=true;$('simState').textContent='ОПЫТ ЗАВЕРШЁН';}if(Math.floor(elapsed*5)!==Math.floor((elapsed-dt)*5)){updateMetrics();drawGraph();}}lastTime=t;if(renderer)renderer.render(scene,camera);}
 function resetRun(){running=false;elapsed=0;angle=0;graphData=[];$('runButton').disabled=false;$('stopButton').disabled=true;}
 function stop(){running=false;$('runButton').disabled=false;$('stopButton').disabled=true;if($('simState'))$('simState').textContent='ПАУЗА';}
 $('runButton').addEventListener('click',()=>{if(current==='plane'&&readParams().friction){const p=readParams();if(G*(Math.sin(p.theta)-p.mu*Math.cos(p.theta))<=0){$('simState').textContent='НЕТ ДВИЖЕНИЯ';return;}}if(elapsed>=12)resetRun();running=true;lastTime=performance.now();$('runButton').disabled=true;$('stopButton').disabled=false;$('simState').textContent='ЭКСПЕРИМЕНТ ИДЁТ';});
 $('stopButton').addEventListener('click',()=>{stop();$('simState').textContent='ПАУЗА';});
-$('resetCamera').addEventListener('click',()=>{if(objectGroup)objectGroup.rotation.set(0,0,0);if(camera){camera.position.set(4.5,3.3,6.5);camera.lookAt(0,1,0)}});
+$('resetCamera').addEventListener('click',()=>{if(objectGroup)objectGroup.rotation.set(0,0,0);if(camera){camera.position.set(5.2,4.0,7.8);camera.lookAt(0,1.35,0)}});
 function updateMetrics(){
  const p=readParams();let metrics;
  if(current==='pendulum'){const T=2*Math.PI*Math.sqrt(p.l/G);metrics=[['Период T',fmt(T,2),'с'],['Частота ν',fmt(1/T,2),'Гц'],['Масса груза',fmt(p.m,1),'кг']];}

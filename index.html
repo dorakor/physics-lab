@@ -21,14 +21,22 @@
     <section id="homeView" class="view active">
       <div class="hero">
         <p class="eyebrow">ИССЛЕДУЙ · ИЗМЕРЯЙ · ПОНИМАЙ</p>
-        <h1>Физика становится<br><span>видимой.</span></h1>
+        <h1 class="hero-title">Виртуальная лаборатория <span>для проведения физических опытов.</span></h1>
         <p class="hero-copy">Проводите эксперименты, меняйте параметры и наблюдайте, как работают законы физики.</p>
         <div class="hero-tags"><span>● 2 эксперимента</span><span>● 3D-модели</span><span>● Без установки</span></div>
       </div>
       <div class="section-heading"><div><p class="eyebrow">ВЫБЕРИ ОПЫТ</p><h2>Лабораторные работы</h2></div><span class="count">01 — 02</span></div>
       <div class="experiment-list">
         <button class="experiment-card" data-open="pendulum">
-          <div class="card-art pendulum-art"><span class="art-label">01 / МЕХАНИКА</span><div class="pendulum-drawing"><span class="pivot"></span><span class="string"></span><span class="bob"></span></div></div>
+          <div class="card-art pendulum-art"><span class="art-label">01 / МЕХАНИКА</span>
+            <svg class="pendulum-illustration" viewBox="0 0 420 205" aria-hidden="true">
+              <defs><linearGradient id="pendulumBall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9bc0ff"/><stop offset="1" stop-color="#2768e8"/></linearGradient></defs>
+              <path d="M210 37 L265 153" stroke="#718293" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="210" cy="37" r="6" fill="#7d8994"/>
+              <circle cx="265" cy="153" r="18" fill="url(#pendulumBall)"/>
+              <ellipse cx="265" cy="176" rx="22" ry="5" fill="#2768e8" opacity=".10"/>
+            </svg>
+          </div>
           <div class="card-info"><div><h3>Математический маятник</h3><p>Период и частота колебаний</p></div><span class="arrow">↗</span></div>
         </button>
         <button class="experiment-card" data-open="plane">
