@@ -1,9 +1,32 @@
-import * as THREE from 'https://esm.sh';
-
 const $ = id => document.getElementById(id);
 const homeView = $('homeView');
 const labView = $('labView');
 const sceneHost = $('scene');
+
+let THREE = null;
+let threeReady = null;
+
+function loadThree() {
+  if (window.THREE) {
+    THREE = window.THREE;
+    return Promise.resolve(THREE);
+  }
+  if (threeReady) return threeReady;
+
+  threeReady = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    const host = 'cloudflare.com';
+    const path = '/ajax/libs/three.js/r128/three.min.js';
+    s.src = 'https://' + host + path;
+    s.onload = () => {
+      THREE = window.THREE;
+      resolve(THREE);
+    };
+    s.onerror = () => reject(new Error('CDN error'));
+    document.head.appendChild(s);
+  });
+  return threeReady;
+}
 
 let current = 'pendulum';
 let renderer, scene, camera, objectGroup, animationId;
@@ -22,16 +45,22 @@ function showHome() {
   homeView.classList.add('active');
 }
 
-function showLab(type) {
+async function showLab(type) {
   current = type;
   homeView.classList.remove('active');
   labView.classList.add('active');
   configureLab();
-  initThree();
-  updateModel();
   updateMetrics();
   drawGraph();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  try {
+    await loadThree();
+    initThree();
+    updateModel();
+  } catch (e) {
+    sceneHost.innerHTML = '<div class="scene-loading">Не удалось загрузить 3D-движок. Проверьте интернет-соединение.</div>';
+  }
 }
 
 $('homeLink').addEventListener('click', e => {
@@ -122,8 +151,10 @@ $('resetParams').addEventListener('click', () => {
 });
 
 updateLabels();
+loadThree();
 
 function initThree() {
+  if (!THREE) return;
   const w = sceneHost.clientWidth || 600;
   const h = sceneHost.clientHeight || 280;
 
@@ -254,7 +285,7 @@ let planeBlock;
 let planeState = {};
 
 function updateModel() {
-  if (!renderer) return;
+  if (!renderer || !THREE) return;
   clearGroup();
   const p = readParams();
 
@@ -517,3 +548,4 @@ function drawGraph() {
 window.addEventListener('load', () => {
   updateLabels();
 });
+
