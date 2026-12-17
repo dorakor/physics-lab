@@ -68,10 +68,21 @@
         <button class="experiment-card" type="button" data-open="plane">
           <div class="card-art plane-art">
             <span class="art-label">02 / ДИНАМИКА</span>
-            <div class="plane-drawing">
-              <div class="ramp"></div>
-              <div class="block"></div>
-            </div>
+            <svg class="pendulum-illustration" viewBox="0 0 320 205" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="blockGrad" x1="145" y1="70" x2="195" y2="120" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#A8C4EE" />
+                  <stop offset="100%" stop-color="#4E7FC8" />
+                </linearGradient>
+                <filter id="blockShadow" x="125" y="55" width="90" height="90" filterUnits="userSpaceOnUse">
+                  <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#496C9B" flood-opacity="0.22" />
+                </filter>
+              </defs>
+              <g transform="translate(52, 162) rotate(-22)">
+                <rect x="0" y="0" width="230" height="5" rx="2.5" fill="#9BAAB7" />
+                <rect x="92" y="-46" width="46" height="46" rx="8" fill="url(#blockGrad)" filter="url(#blockShadow)" />
+              </g>
+            </svg>
           </div>
           <div class="card-info">
             <div>
@@ -162,8 +173,14 @@
         </div>
 
         <div class="button-row">
-          <button type="button" class="primary-button" id="runButton">▶ Запустить</button>
-          <button type="button" class="secondary-button" id="stopButton" disabled>Ⅱ Пауза</button>
+          <button type="button" class="primary-button" id="runButton">
+            <svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true"><path d="M1.5 1.2L9.8 6L1.5 10.8V1.2Z"/></svg>
+            Запустить
+          </button>
+          <button type="button" class="secondary-button" id="stopButton" disabled>
+            <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="2.8" height="10" rx="0.8"/><rect x="6.2" y="1" width="2.8" height="10" rx="0.8"/></svg>
+            Пауза
+          </button>
         </div>
       </div>
 
