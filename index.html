@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f8fb">
+  <meta name="description" content="PHYSICS LAB — интерактивная виртуальная лаборатория физики">
+  <title>PHYSICS LAB — Виртуальная лаборатория</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" id="homeLink"><span class="brand-mark">P</span><span>PHYSICS <b>LAB</b></span></a>
+    <span class="top-note"><i></i> ВИРТУАЛЬНАЯ ЛАБОРАТОРИЯ</span>
+  </header>
+
+  <main>
+    <section id="homeView" class="view active">
+      <div class="hero">
+        <p class="eyebrow">ИССЛЕДУЙ · ИЗМЕРЯЙ · ПОНИМАЙ</p>
+        <h1>Физика становится<br><span>видимой.</span></h1>
+        <p class="hero-copy">Проводите эксперименты, меняйте параметры и наблюдайте, как работают законы физики.</p>
+        <div class="hero-tags"><span>● 2 эксперимента</span><span>● 3D-модели</span><span>● Без установки</span></div>
+      </div>
+      <div class="section-heading"><div><p class="eyebrow">ВЫБЕРИ ОПЫТ</p><h2>Лабораторные работы</h2></div><span class="count">01 — 02</span></div>
+      <div class="experiment-list">
+        <button class="experiment-card" data-open="pendulum">
+          <div class="card-art pendulum-art"><span class="art-label">01 / МЕХАНИКА</span><div class="pendulum-drawing"><span class="pivot"></span><span class="string"></span><span class="bob"></span></div></div>
+          <div class="card-info"><div><h3>Математический маятник</h3><p>Период и частота колебаний</p></div><span class="arrow">↗</span></div>
+        </button>
+        <button class="experiment-card" data-open="plane">
+          <div class="card-art plane-art"><span class="art-label">02 / ДИНАМИКА</span><div class="plane-drawing"><span class="ramp"></span><span class="block"></span></div></div>
+          <div class="card-info"><div><h3>Наклонная плоскость</h3><p>Сила тяжести и ускорение</p></div><span class="arrow">↗</span></div>
+        </button>
+      </div>
+      <div class="info-strip"><span class="info-icon">i</span><p><b>Как это работает?</b><br>Выберите опыт, измените параметры и нажмите «Запустить». Модель показывает идеализированные физические процессы.</p></div>
+    </section>
+
+    <section id="labView" class="view">
+      <button class="back-button" id="backHome">← Все эксперименты</button>
+      <div class="lab-heading"><div><p class="eyebrow" id="labEyebrow">ЭКСПЕРИМЕНТ 01</p><h1 id="labTitle">Математический маятник</h1><p id="labSubtitle">Исследование периода малых колебаний</p></div><span class="live-pill"><i></i> 3D МОДЕЛЬ</span></div>
+      <div class="sim-card">
+        <div class="sim-top"><span>ВИЗУАЛИЗАЦИЯ</span><span id="simState">ГОТОВ К ЗАПУСКУ</span></div>
+        <div id="scene" class="scene"><div class="scene-loading">Загрузка 3D-модели…</div></div>
+        <div class="sim-bottom"><span>Перетащите для вращения · Сведите пальцы для масштаба</span><button id="resetCamera" class="icon-button" aria-label="Сбросить вид">⟲</button></div>
+      </div>
+      <div class="control-card">
+        <div class="control-title"><div><p class="eyebrow">НАСТРОЙКИ</p><h2>Параметры опыта</h2></div><button id="resetParams" class="text-button">Сбросить</button></div>
+        <div id="pendulumControls">
+          <div class="range-row"><label for="length">Длина нити <b><output id="lengthValue">1,0</output> м</b></label><input id="length" type="range" min="0.3" max="2" step="0.1" value="1"></div>
+          <div class="range-row"><label for="mass">Масса груза <b><output id="massValue">0,5</output> кг</b></label><input id="mass" type="range" min="0.1" max="2" step="0.1" value="0.5"></div>
+          <div class="range-row"><label for="angle">Начальный угол <b><output id="angleValue">20</output>°</b></label><input id="angle" type="range" min="5" max="40" step="1" value="20"></div>
+        </div>
+        <div id="planeControls" hidden>
+          <div class="range-row"><label for="incline">Угол наклона <b><output id="inclineValue">30</output>°</b></label><input id="incline" type="range" min="5" max="60" step="1" value="30"></div>
+          <div class="range-row"><label for="planeMass">Масса тела <b><output id="planeMassValue">1,0</output> кг</b></label><input id="planeMass" type="range" min="0.2" max="5" step="0.1" value="1"></div>
+          <div class="toggle-row"><label for="friction">Учитывать трение</label><input id="friction" type="checkbox"></div>
+          <div class="range-row" id="frictionRow" hidden><label for="mu">Коэффициент трения <b><output id="muValue">0,10</output></b></label><input id="mu" type="range" min="0" max="0.5" step="0.01" value="0.1"></div>
+        </div>
+        <div class="button-row"><button id="runButton" class="primary-button">▶ Запустить</button><button id="stopButton" class="secondary-button" disabled>Ⅱ Пауза</button></div>
+      </div>
+      <div class="results-grid" id="results"></div>
+      <div class="formula-card"><p class="eyebrow">ФИЗИЧЕСКАЯ МОДЕЛЬ</p><h2 id="formulaTitle">Период малых колебаний</h2><div class="formula" id="formula">T = 2π√(l / g)</div><p id="formulaNote">При небольших углах период практически не зависит от массы груза.</p></div>
+      <div class="graph-card"><div class="control-title"><div><p class="eyebrow">ДИНАМИКА</p><h2 id="graphTitle">Угол отклонения</h2></div><span class="graph-unit" id="graphUnit">градусы</span></div><canvas id="graph" height="150"></canvas></div>
+      <p class="disclaimer">Модель использует идеализированные условия. Результаты предназначены для обучения и могут отличаться от реального опыта.</p>
+    </section>
+  </main>
+  <footer><span>PHYSICS LAB</span><span>Учись через эксперимент.</span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
