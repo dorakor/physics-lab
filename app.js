@@ -18,7 +18,6 @@ function loadThree() {
     'https://' + 'unpkg.com' + '/three@0.128.0/build/three.min.js'
   ];
 
-
   threeReady = new Promise((resolve, reject) => {
     let idx = 0;
     function tryNext() {
@@ -198,14 +197,14 @@ function initThree() {
   sceneHost.innerHTML = '';
   sceneHost.appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8999aa, 2));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa8b6, 0.85));
 
-  const key = new THREE.DirectionalLight(0xffffff, 2.1);
+  const key = new THREE.DirectionalLight(0xffffff, 0.85);
   key.position.set(4, 7, 5);
   key.castShadow = false;
   scene.add(key);
 
-  const fill = new THREE.DirectionalLight(0xdbe8ff, 0.8);
+  const fill = new THREE.DirectionalLight(0xdbe8ff, 0.3);
   fill.position.set(-4, 3, -4);
   scene.add(fill);
 
@@ -270,7 +269,7 @@ function initThree() {
   });
 }
 
-function material(color, roughness = 0.55) {
+function material(color, roughness = 0.65) {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.05 });
 }
 
@@ -309,25 +308,25 @@ function updateModel() {
 
   if (current === 'pendulum') {
     const pivotY = 2.86;
-    addMesh(new THREE.BoxGeometry(1.25, 0.14, 0.42), material(0x536273), 0, 3.05, 0);
-    addMesh(new THREE.BoxGeometry(0.14, 0.28, 0.14), material(0x8292a2), 0, pivotY, 0);
+    addMesh(new THREE.BoxGeometry(1.25, 0.14, 0.42), material(0x3b4856, 0.7), 0, 3.05, 0);
+    addMesh(new THREE.BoxGeometry(0.14, 0.28, 0.14), material(0x647486, 0.7), 0, pivotY, 0);
 
     pivotGroup = new THREE.Group();
     pivotGroup.position.set(0, pivotY, 0);
     objectGroup.add(pivotGroup);
 
     const length = p.l * 1.45;
-    addMesh(new THREE.CylinderGeometry(0.018, 0.018, length, 12), material(0x647486), 0, -length / 2, 0, pivotGroup);
+    addMesh(new THREE.CylinderGeometry(0.018, 0.018, length, 12), material(0x536273, 0.7), 0, -length / 2, 0, pivotGroup);
     addMesh(
       new THREE.SphereGeometry(0.19 + p.m * 0.025, 32, 24),
-      new THREE.MeshStandardMaterial({ color: 0x3477eb, metalness: 0.12, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0x2768e8, metalness: 0.08, roughness: 0.4 }),
       0,
       -length,
       0,
       pivotGroup
     );
 
-    const ring = addMesh(new THREE.TorusGeometry(0.23, 0.012, 8, 48), material(0xa6b7c8), 0, 0.015, 0);
+    const ring = addMesh(new THREE.TorusGeometry(0.23, 0.012, 8, 48), material(0x8c9baa, 0.7), 0, 0.015, 0);
     ring.rotation.x = Math.PI / 2;
 
     setPendulumAngle(p.a);
@@ -342,17 +341,17 @@ function updateModel() {
     const centerX = 0;
     const centerY = halfL * Math.sin(theta) + halfT * Math.cos(theta);
 
-    const planeBase = addMesh(new THREE.BoxGeometry(len, thick, 0.95), material(0xc5d1dc), centerX, centerY, 0);
+    const planeBase = addMesh(new THREE.BoxGeometry(len, thick, 0.95), material(0x8ea0b2, 0.7), centerX, centerY, 0);
     planeBase.rotation.z = theta;
 
     const supportX = (halfL - 0.25) * Math.cos(theta);
     const bottomEdgeY = centerY + (halfL - 0.25) * Math.sin(theta) - halfT / Math.cos(theta);
     if (bottomEdgeY > 0.02) {
-      addMesh(new THREE.BoxGeometry(0.22, bottomEdgeY, 0.78), material(0x8c9baa), supportX, bottomEdgeY / 2, 0);
+      addMesh(new THREE.BoxGeometry(0.22, bottomEdgeY, 0.78), material(0x536273, 0.7), supportX, bottomEdgeY / 2, 0);
     }
 
     const leftX = -halfL * Math.cos(theta);
-    addMesh(new THREE.BoxGeometry(0.22, 0.14, 0.85), material(0x8c9baa), leftX, 0.07, 0);
+    addMesh(new THREE.BoxGeometry(0.22, 0.14, 0.85), material(0x536273, 0.7), leftX, 0.07, 0);
 
     const startS = halfL - 0.45;
     const maxTravel = len - 0.9;
@@ -362,7 +361,7 @@ function updateModel() {
 
     planeBlock = addMesh(
       new THREE.BoxGeometry(blockSize, blockSize, blockSize),
-      new THREE.MeshStandardMaterial({ color: 0x3477eb, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0x2768e8, roughness: 0.45, metalness: 0.05 }),
       0,
       0,
       0
@@ -566,5 +565,6 @@ function drawGraph() {
 window.addEventListener('load', () => {
   updateLabels();
 });
+
 
 
