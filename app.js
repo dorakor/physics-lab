@@ -14,10 +14,10 @@ function loadThree() {
   if (threeReady) return threeReady;
 
   const sources = [
-    'https://' + 'cloudflare.com' + '/ajax/libs/three.js/r128/three.min.js',
     'https://' + 'cdn.jsdelivr.net' + '/npm/three@0.128.0/build/three.min.js',
     'https://' + 'unpkg.com' + '/three@0.128.0/build/three.min.js'
   ];
+
 
   threeReady = new Promise((resolve, reject) => {
     let idx = 0;
