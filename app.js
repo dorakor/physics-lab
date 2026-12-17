@@ -13,18 +13,36 @@ function loadThree() {
   }
   if (threeReady) return threeReady;
 
+  const sources = [
+    'https://' + 'cloudflare.com' + '/ajax/libs/three.js/r128/three.min.js',
+    'https://' + 'cdn.jsdelivr.net' + '/npm/three@0.128.0/build/three.min.js',
+    'https://' + 'unpkg.com' + '/three@0.128.0/build/three.min.js'
+  ];
+
   threeReady = new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    const host = 'cloudflare.com';
-    const path = '/ajax/libs/three.js/r128/three.min.js';
-    s.src = 'https://' + host + path;
-    s.onload = () => {
-      THREE = window.THREE;
-      resolve(THREE);
-    };
-    s.onerror = () => reject(new Error('CDN error'));
-    document.head.appendChild(s);
+    let idx = 0;
+    function tryNext() {
+      if (idx >= sources.length) {
+        threeReady = null;
+        reject(new Error('All CDNs failed'));
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = sources[idx++];
+      s.onload = () => {
+        if (window.THREE) {
+          THREE = window.THREE;
+          resolve(THREE);
+        } else {
+          tryNext();
+        }
+      };
+      s.onerror = tryNext;
+      document.head.appendChild(s);
+    }
+    tryNext();
   });
+
   return threeReady;
 }
 
@@ -548,4 +566,5 @@ function drawGraph() {
 window.addEventListener('load', () => {
   updateLabels();
 });
+
 
